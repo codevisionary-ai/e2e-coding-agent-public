@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e 'let d=\"\";process.stdin.on(\"data\",c=>d+=c);process.stdin.on(\"end\",()=>{try{const cmd=JSON.parse(d)?.tool_input?.command||\"\";if(/(git\\s+push\\s+.*--force|git\\s+reset\\s+--hard|rm\\s+-rf\\s+\\/(?:\\s|$))/.test(cmd)){console.error(\"Blocked destructive command in sandboxed SDLC hook: \"+cmd);process.exit(2);}}catch{}})'"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "ruff check ."
+          }
+        ]
+      }
+    ]
+  }
+}
